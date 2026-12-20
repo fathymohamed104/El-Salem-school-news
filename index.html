@@ -91,20 +91,30 @@ var OWNER="aZqOltqMCwV68bhvXGFZpGmwjDQ2";
 var CATS=['أخبار المدرسة','أنشطة','الطابور والتدريب','الورش والتخصصات','الامتحانات','إعلانات'];
 var classes=[],absences=[],tab='news',curCls='',curDate='',staffOn=false;var news=[],editors=[],db=null,auth=null,me=null,isEditor=false,editing=null,q='',busy=false;
 var GEMINI_KEY="AQ.Ab8RN6KLLBI6vn7b4d5soPumC9e-8IORN2r23_t70RPNiGd48w";
-var GEMINI_MODEL="gemini-3.5-flash-lite";
+var GEMINI_MODEL="gemini-3.8-flash";
 function askAI(userText,sys){
-  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",{
+  return fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{
     method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},
+    headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY,"Api-Revision":"2026-05-20"},
     body:JSON.stringify({
-      systemInstruction:{parts:[{text:sys||''}]},
-      contents:[{role:"user",parts:[{text:userText}]}]
+      model:GEMINI_MODEL,
+      system_instruction:sys||'',
+      input:userText,
+      generation_config:{max_output_tokens:500}
     })
   }).then(function(r){return r.json();}).then(function(d){
-    if(d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text){
-      return d.candidates[0].content.parts[0].text;
+    if(d&&d.steps&&d.steps.length){
+      for(var i=d.steps.length-1;i>=0;i--){
+        var st=d.steps[i];
+        if(st&&st.content&&st.content.length){
+          var txt='';
+          for(var j=0;j<st.content.length;j++){if(st.content[j]&&st.content[j].type==='text'&&st.content[j].text)txt+=st.content[j].text;}
+          if(txt)return txt;
+        }
+      }
     }
     if(d&&d.error&&d.error.message)throw new Error(d.error.message);
+    if(d&&d.errors&&d.errors.length&&d.errors[0].message)throw new Error(d.errors[0].message);
     throw new Error('رد غير متوقع من الخدمة');
   });
 }
