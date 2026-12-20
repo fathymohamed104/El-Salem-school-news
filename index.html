@@ -90,33 +90,10 @@ var LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAEA
 var OWNER="aZqOltqMCwV68bhvXGFZpGmwjDQ2";
 var CATS=['أخبار المدرسة','أنشطة','الطابور والتدريب','الورش والتخصصات','الامتحانات','إعلانات'];
 var classes=[],absences=[],tab='news',curCls='',curDate='',staffOn=false;var news=[],editors=[],db=null,auth=null,me=null,isEditor=false,editing=null,q='',busy=false;
-var GEMINI_KEY="AQ.Ab8RN6KLLBI6vn7b4d5soPumC9e-8IORN2r23_t70RPNiGd48w";
-var GEMINI_MODEL="gemini-3.8-flash";
 function askAI(userText,sys){
-  return fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY,"Api-Revision":"2026-05-20"},
-    body:JSON.stringify({
-      model:GEMINI_MODEL,
-      system_instruction:sys||'',
-      input:userText,
-      generation_config:{max_output_tokens:500}
-    })
-  }).then(function(r){return r.json();}).then(function(d){
-    if(d&&d.steps&&d.steps.length){
-      for(var i=d.steps.length-1;i>=0;i--){
-        var st=d.steps[i];
-        if(st&&st.content&&st.content.length){
-          var txt='';
-          for(var j=0;j<st.content.length;j++){if(st.content[j]&&st.content[j].type==='text'&&st.content[j].text)txt+=st.content[j].text;}
-          if(txt)return txt;
-        }
-      }
-    }
-    if(d&&d.error&&d.error.message)throw new Error(d.error.message);
-    if(d&&d.errors&&d.errors.length&&d.errors[0].message)throw new Error(d.errors[0].message);
-    throw new Error('رد غير متوقع من الخدمة');
-  });
+  return fetch("https://alslam-ai.f59886749.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:userText,sys:sys||''})})
+    .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d&&d.error||('HTTP '+r.status));return d;});})
+    .then(function(d){if(d&&d.text)return d.text;throw new Error('رد غير متوقع من الخدمة');});
 }
 var AI_SYS="انت مساعد ذكاء اصطناعي جوه موقع أخبار مدرسة الثانوية الصناعية العسكرية بالسلام. رد باللهجة المصرية العامية، بإيجاز ووضوح. ساعد الطلاب وأولياء الأمور في أسئلتهم عن المدرسة والأخبار والغياب والمواعيد. لو السؤال عام مش له علاقة بالمدرسة جاوب عادي بس من غير تفاصيل كتير. ماتقولش انك جيميني أو جوجل، قول انك مساعد موقع المدرسة.";
 function aiAppend(role,text){var m=$('aiMsgs');if(!m)return;var b=document.createElement('div');b.style.cssText='max-width:85%;padding:8px 12px;border-radius:10px;white-space:pre-wrap;line-height:1.6;'+(role==='user'?'align-self:flex-end;background:var(--olive2);color:var(--onolive)':'align-self:flex-start;background:var(--bg);border:1px solid var(--line)');b.textContent=text;b.setAttribute('data-role',role);m.appendChild(b);m.scrollTop=m.scrollHeight;return b;}
