@@ -90,7 +90,7 @@ var LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAEA
 var OWNER="aZqOltqMCwV68bhvXGFZpGmwjDQ2";
 var CATS=['أخبار المدرسة','أنشطة','الطابور والتدريب','الورش والتخصصات','الامتحانات','إعلانات'];
 var classes=[],absences=[],tab='news',curCls='',curDate='',staffOn=false;var news=[],editors=[],db=null,auth=null,me=null,isEditor=false,editing=null,q='',busy=false;
-var GEMINI_KEY="AQ.Ab8RN6LVBxqstJfk8nJrKAjmSWEntRMH4s7llqt4zGIxPhv25A";
+var GEMINI_KEY="AQ.Ab8RN6KLLBI6vn7b4d5soPumC9e-8IORN2r23_t70RPNiGd48w";
 var GEMINI_MODEL="gemini-3.5-flash-lite";
 function askAI(userText,sys){
   return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",{
